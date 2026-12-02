@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Management AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f4f6;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1f2937;
+            margin-bottom: 25px;
+        }
+
+        .chat-box, .table-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #2563eb;
+            margin-bottom: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            resize: vertical;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 12px 25px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .answer {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            border-radius: 5px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f9fafb;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Management AI Assistant</h1>
+
+    <!-- AI Question Section -->
+    <div class="chat-box">
+
+        <h2>Ask Your Question</h2>
+
+        <form th:action="@{/student-form}" method="post">
+
+            <textarea
+                    name="question"
+                    rows="4"
+                    placeholder="Ask anything about students..."
+                    required
+                    th:text="${question}">
+            </textarea>
+
+            <button type="submit">
+                Ask AI
+            </button>
+
+        </form>
+
+        <!-- AI Answer -->
+        <div class="answer" th:if="${students != null}">
+
+            <h3>AI Response:</h3>
+
+            <p th:text="${students}"></p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Student Database Section -->
+    <div class="table-box">
+
+        <h2>Student Database Records</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student Name</th>
+                    <th>Class</th>
+                    <th>Section</th>
+                    <th>Father Name</th>
+                    <th>Mother Name</th>
+                    <th>Address</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="s : ${student}">
+
+                    <td th:text="${s.id}"></td>
+                    <td th:text="${s.student_name}"></td>
+                    <td th:text="${s.clas}"></td>
+                    <td th:text="${s.section}"></td>
+                    <td th:text="${s.father_name}"></td>
+                    <td th:text="${s.mother_name}"></td>
+                    <td th:text="${s.address}"></td>
+                    <td th:text="${s.status}"></td>
+
+                </tr>
+
+                <tr th:if="${student == null or #lists.isEmpty(student)}">
+                    <td colspan="8">No student records available.</td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

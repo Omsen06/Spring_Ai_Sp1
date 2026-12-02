@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring AI Chat</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            height: 100vh;
+            --bg: #212121;
+            --side: #171717;
+            --input: #2f2f2f;
+            --text: #ececec;
+            --muted: #c14141;
+            --border: #444;
+            --accent: #10a37f;
+        }
+
+        body.light {
+            --bg: #fff;
+            --side: #f7f7f7;
+            --input: #eee;
+            --text: #111;
+            --muted: #cf2828;
+            --border: #ddd;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--side);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 20px;
+        }
+
+        .new-chat {
+            display: block;
+            padding: 12px;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+
+        .history {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .history a {
+            display: block;
+            color: var(--text);
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history a:hover {
+            background: var(--input);
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .topbar button {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px 20px;
+        }
+
+        .chat-inner {
+            max-width: 760px;
+            margin: auto;
+        }
+
+        .empty {
+            text-align: center;
+            margin-top: 18vh;
+        }
+
+        .empty h1 {
+            margin-bottom: 15px;
+        }
+
+        .message {
+            margin-bottom: 28px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .user-question {
+            background: var(--input);
+            padding: 15px 20px;
+            border-radius: 18px;
+            margin-left: auto;
+            max-width: 85%;
+            width: fit-content;
+            margin-bottom: 25px;
+        }
+
+        .ai-answer {
+            padding: 8px 4px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .label {
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .composer {
+            padding: 15px 20px 25px;
+        }
+
+        .composer form {
+            max-width: 760px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--input);
+            border-radius: 20px;
+            padding: 10px 15px;
+        }
+
+        textarea {
+            flex: 1;
+            resize: vertical;
+            max-height: 150px;
+            min-height: 42px;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 16px;
+            padding: 10px 0;
+        }
+
+        .send {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .send:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .note {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 10px;
+        }
+
+        @media(max-width: 650px) {
+            .sidebar {
+                width: 145px;
+                padding: 10px;
+            }
+
+            .chat {
+                padding: 20px 12px;
+            }
+
+            .composer {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+
+    <h2>Spring AI</h2>
+
+    <a class="new-chat" th:href="@{/ai}">+ New chat</a>
+
+    <p style="color:var(--muted); margin-bottom:10px;">
+        Chat History
+    </p>
+
+    <div class="history">
+
+        <p th:if="${history == null or #lists.isEmpty(history)}"
+           style="color:var(--muted); padding:10px;">
+            No chats yet
+        </p>
+
+        <a th:each="h : ${history}"
+           th:href="@{/ai/chat/{id}(id=${h.id})}"
+           th:text="${h.question}"
+           th:title="${h.question}">
+            Previous question
+        </a>
+
+    </div>
+
+</aside>
+
+<!-- Main Chat -->
+<main class="main">
+
+    <header class="topbar">
+        <h3>AI Assistant</h3>
+        <button type="button" id="themeBtn">Toggle Theme</button>
+    </header>
+
+    <section class="chat" id="chat">
+
+        <div class="chat-inner">
+
+            <!-- Welcome screen -->
+            <div class="empty" th:if="${response == null}">
+                <h1>What can I help with?</h1>
+                <p style="color:var(--muted);">
+                    Ask me anything about Java, Spring Boot and AI.
+                </p>
+            </div>
+
+            <!-- Question and AI answer -->
+            <div th:if="${response != null and !#strings.isEmpty(response)}">
+
+                <div class="user-question">
+                    <div class="label">You</div>
+                    <div class="message"
+                         th:text="${question}"></div>
+                </div>
+
+                <div class="ai-answer">
+                    <div class="label">AI Assistant</div>
+                    <div id="answerText"
+                         th:text="${response}"></div>
+
+                    <button type="button"
+                            id="copyBtn"
+                            style="margin-top:15px;padding:7px 12px;cursor:pointer;">
+                        Copy Answer
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Question input -->
+    <footer class="composer">
+
+        <form th:action="@{/ai/ask}" method="post" id="askForm">
+
+            <textarea name="question"
+                      id="question"
+                      rows="1"
+                      placeholder="Ask anything..."
+                      required></textarea>
+
+            <button class="send" type="submit" id="sendBtn"
+                    disabled>
+                ↑
+            </button>
+
+        </form>
+
+        <p class="note">
+            Spring AI can make mistakes. Check important information.
+        </p>
+
+    </footer>
+
+</main>
+
+<script>
+    const textarea = document.getElementById("question");
+    const sendBtn = document.getElementById("sendBtn");
+    const form = document.getElementById("askForm");
+
+    // Enable send button when question is entered
+    textarea.addEventListener("input", function () {
+        sendBtn.disabled = textarea.value.trim().length === 0;
+        textarea.style.height = "auto";
+        textarea.style.height = textarea.scrollHeight + "px";
+    });
+
+    // Enter sends; Shift + Enter creates a new line
+    textarea.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+
+            if (textarea.value.trim()) {
+                form.requestSubmit();
+            }
+        }
+    });
+
+    // Show loading state while the server processes the question
+    form.addEventListener("submit", function () {
+        sendBtn.disabled = true;
+        sendBtn.textContent = "...";
+    });
+
+    // Dark/light theme
+    const themeBtn = document.getElementById("themeBtn");
+
+    if (localStorage.getItem("theme") === "light") {
+        document.body.classList.add("light");
+    }
+
+    themeBtn.addEventListener("click", function () {
+        document.body.classList.toggle("light");
+
+        localStorage.setItem(
+            "theme",
+            document.body.classList.contains("light")
+                ? "light"
+                : "dark"
+        );
+    });
+
+    // Copy AI answer
+    const copyBtn = document.getElementById("copyBtn");
+    const answerText = document.getElementById("answerText");
+
+    if (copyBtn && answerText) {
+        copyBtn.addEventListener("click", async function () {
+            try {
+                await navigator.clipboard.writeText(
+                    answerText.innerText
+                );
+                copyBtn.textContent = "Copied!";
+            } catch (error) {
+                copyBtn.textContent = "Copy failed";
+            }
+        });
+    }
+
+    // Scroll to the latest message
+    const chat = document.getElementById("chat");
+    chat.scrollTop = chat.scrollHeight;
+</script>
+
+</body>
+</html>

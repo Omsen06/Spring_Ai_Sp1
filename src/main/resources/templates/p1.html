@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring AI Temperature Demo</title>
+</head>
+<body>
+
+<h1>Spring AI: Temperature Demo</h1>
+
+<p>Compare Global Default Temperature and Runtime Override.</p>
+
+<form action="/genai" method="post">
+
+    <textarea
+            id="prompt"
+            name="prompt"
+            placeholder="Enter your prompt..."
+            required
+            th:text="${prompt}">
+    </textarea>
+
+    <h3>Select Configuration</h3>
+
+    <label>
+        <input type="radio"
+               name="mode"
+               value="default"
+               th:checked="${mode == null or mode == 'default'}">
+
+        Use Global Default Temperature (0.5)
+    </label>
+
+    <br>
+
+    <label>
+        <input type="radio"
+               name="mode"
+               value="override"
+               th:checked="${mode == 'override'}">
+
+        Override Temperature (0.8)
+    </label>
+    <br><br>
+    <button type="submit">Generate Response</button>
+
+</form>
+
+<div th:if="${response}">
+    <h2>AI Response</h2>
+    <p>
+        Temperature:
+        <span th:text="${tempreture}"></span>
+    </p>
+    <div th:text="${response}"></div>
+</div>
+<div th:if="${error}">
+    <p th:text="${error}"></p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>AI Movie Generator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 18px;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .movie {
+            background: #f8fafc;
+            padding: 18px;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Movie Generator</h1>
+
+    <!-- Movie Input Form -->
+
+    <form th:action="@{/movies/generate}" method="post">
+
+        <label>Movie Title:</label>
+        <input type="text"
+               name="movietittle"
+               placeholder="Enter movie title"
+               required>
+
+        <label>Country:</label>
+        <input type="text"
+               name="country"
+               placeholder="Enter country"
+               required>
+
+        <label>Number of Movies:</label>
+        <input type="number"
+               name="number"
+               min="1"
+               max="10"
+               placeholder="Enter number"
+               required>
+
+        <button type="submit">
+            Generate AI Response
+        </button>
+
+    </form>
+
+    <hr>
+
+    <!-- AI Response -->
+
+    <h2>AI Generated Movie Details</h2>
+
+    <div th:if="${mov != null}">
+
+        <div class="movie" th:each="movie : ${mov}">
+
+            <h2 th:text="${movie.movieTitle}"></h2>
+
+            <p>Director:
+                <span th:text="${movie.director}"></span>
+            </p>
+
+            <p>Producer:
+                <span th:text="${movie.producer}"></span>
+            </p>
+
+            <p>Release Year:
+                <span th:text="${movie.releaseYear}"></span>
+            </p>
+
+            <p>Genre:
+                <span th:text="${movie.genre}"></span>
+            </p>
+
+            <p>Language:
+                <span th:text="${movie.language}"></span>
+            </p>
+
+            <p>Actors:
+                <span th:text="${movie.actors}"></span>
+            </p>
+
+            <p>Actress:
+                <span th:text="${movie.actress}"></span>
+            </p>
+
+            <p>Music Director:
+                <span th:text="${movie.musicDirector}"></span>
+            </p>
+
+            <p>Cinematographer:
+                <span th:text="${movie.cinematographer}"></span>
+            </p>
+
+            <p>Duration:
+                <span th:text="${movie.duration}"></span>
+            </p>
+
+            <p>Rating:
+                <span th:text="${movie.rating}"></span>
+            </p>
+
+            <p>Budget:
+                <span th:text="${movie.budget}"></span>
+            </p>
+
+            <p>Box Office:
+                <span th:text="${movie.boxOffice}"></span>
+            </p>
+
+            <p>Story:
+                <span th:text="${movie.story}"></span>
+            </p>
+
+            <p>Awards:
+                <span th:text="${movie.awards}"></span>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

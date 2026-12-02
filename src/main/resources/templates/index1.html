@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Interview Question Generator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b55;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 18px 0 8px;
+            color: #333;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #243b55;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 8px;
+            background: #243b55;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #141e30;
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 12px;
+            color: #b91c1c;
+            background: #fee2e2;
+            border-radius: 8px;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f0f7ff;
+            border-left: 5px solid #243b55;
+            border-radius: 8px;
+        }
+
+        .result h2 {
+            color: #243b55;
+            margin-bottom: 15px;
+        }
+
+        .result p {
+            margin-bottom: 10px;
+        }
+
+        .questions {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.7;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Interview Generator</h1>
+
+    <p class="subtitle">
+        Generate interview questions using AI
+    </p>
+
+    <!-- Interview form -->
+    <form th:action="@{/generate}" method="post">
+
+        ```html
+        <!-- Technology Dropdown -->
+        <label for="technology">Select Technology:</label>
+        <select id="technology" name="technology" required>
+            <option value="">-- Select Technology --</option>
+            <option value="Java">Java</option>
+            <option value="Spring Boot">Spring Boot</option>
+            <option value="Spring AI">Spring AI</option>
+            <option value="Python">Python</option>
+            <option value="C">C</option>
+            <option value="C++">C++</option>
+            <option value="SQL">SQL</option>
+        </select>
+
+        <!-- Difficulty Dropdown -->
+        <label for="difficalty">Select Difficulty:</label>
+        <select id="difficalty" name="difficalty" required>
+            <option value="">-- Select Difficulty --</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+        </select>
+
+        <!-- Submit button -->
+        <button type="submit">
+            Generate Questions
+        </button>
+
+    </form>
+
+    <!-- Error message -->
+    <div class="error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <!-- Generated questions -->
+    <div class="result" th:if="${question}">
+
+        <h2>Generated Interview Questions</h2>
+
+        <p>
+            <strong>Technology:</strong>
+            <span th:text="${technology}"></span>
+        </p>
+
+        <p>
+            <strong>Difficulty:</strong>
+            <span th:text="${difficalty}"></span>
+        </p>
+
+        <hr style="margin: 15px 0;">
+
+        <div class="questions"
+             th:text="${question}">
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
+```

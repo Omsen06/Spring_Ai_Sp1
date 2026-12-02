@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>AI Cricket Generator</title>
+</head>
+
+<body>
+
+<h1>AI Cricket Player Generator</h1>
+
+<form action="/player" method="post">
+
+    <label>Select Country:</label>
+
+    <select name="country">
+        <option>India</option>
+        <option>Australia</option>
+        <option>England</option>
+        <option>Pakistan</option>
+        <option>South Africa</option>
+        <option>New Zealand</option>
+    </select>
+
+    <br><br>
+
+    <label>Number of Players:</label>
+
+    <input type="number"
+           name="number"
+           min="1"
+           max="20"
+           value="5"
+           required>
+
+    <br><br>
+
+    <button type="submit">Generate Players</button>
+
+</form>
+
+<hr>
+
+<div th:if="${player != null}">
+
+    <h2>Generated Players</h2>
+
+    <div th:each="players : ${player}">
+
+        <h3 th:text="${players.name}"></h3>
+
+        <p>
+            Country:
+            <span th:text="${players.country}"></span>
+        </p>
+
+        <p>
+            Role:
+            <span th:text="${players.role}"></span>
+        </p>
+
+        <p>
+            Batting Style:
+            <span th:text="${players.battingStyle}"></span>
+        </p>
+
+        <p>
+            Description:
+            <span th:text="${players.description}"></span>
+        </p>
+        <p>
+           Runs :
+            <span th:text="${players.run}"></span>
+        </p>
+
+
+        <hr>
+
+    </div>
+
+</div>
+
+</body>
+</html>

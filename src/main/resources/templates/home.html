@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Spring AI Temperature Demo</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 15px;
+            color: #1f2937;
+        }
+
+        .layout {
+            width: 100%;
+            max-width: 1250px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            align-items: stretch;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            border: 2px dashed #e5e7eb;
+            border-radius: 14px;
+            color: #9ca3af;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 50px;
+            margin-bottom: 14px;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+            line-height: 1.6;
+            max-width: 280px;
+        }
+
+        .panel {
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---------- LEFT PANEL ---------- */
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header .icon {
+            font-size: 45px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: #4f46e5;
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .global-temperature {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 10px 16px;
+            border-radius: 25px;
+            background: #eef2ff;
+            color: #4338ca;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #374151;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+        }
+
+        .mode-heading {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #374151;
+        }
+
+        .mode-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .mode-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 18px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .mode-card:hover {
+            border-color: #a5b4fc;
+            background: #f9faff;
+        }
+
+        .mode-card input {
+            margin-top: 4px;
+            accent-color: #6366f1;
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .mode-card:has(input:checked) {
+            border-color: #6366f1;
+            background: #eef2ff;
+        }
+
+        .mode-title {
+            display: block;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 7px;
+            color: #374151;
+        }
+
+        .mode-description {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #6b7280;
+        }
+
+        .temperature {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 5px 9px;
+            background: #ffffff;
+            border-radius: 6px;
+            color: #4f46e5;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            margin-top: auto;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ---------- RIGHT PANEL ---------- */
+
+        .response-heading {
+            color: #4338ca;
+            font-size: 24px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #eef2ff;
+        }
+
+        .response-meta {
+            margin-bottom: 18px;
+            font-size: 14px;
+            color: #4b5563;
+        }
+
+        .temperature-badge {
+            display: inline-block;
+            margin-left: 5px;
+            padding: 6px 10px;
+            border-radius: 7px;
+            background: #e0e7ff;
+            color: #4338ca;
+            font-weight: bold;
+        }
+
+        .response-content {
+            flex: 1;
+            padding: 20px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            overflow-y: auto;
+            max-height: 560px;
+            line-height: 1.8;
+            font-size: 15px;
+            color: #374151;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            border: 2px dashed #e5e7eb;
+            border-radius: 14px;
+            color: #9ca3af;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 50px;
+            margin-bottom: 14px;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+            line-height: 1.6;
+            max-width: 280px;
+        }
+
+        .error-message {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+
+        /* Medium screens: side by side hi rakho, bas thoda compact */
+        @media (max-width: 1000px) {
+            .panel {
+                padding: 22px 18px;
+            }
+
+            .mode-options {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+        }
+
+        /* Sirf phone par stack hoga */
+        @media (max-width: 640px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .response-content {
+                max-height: none;
+            }
+
+            .panel {
+                padding: 23px 18px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .mode-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- ============ LEFT: INPUT ============ -->
+    <section class="panel">
+
+        <div class="header">
+            <div class="icon">🤖</div>
+
+            <h1>Spring AI Temperature Demo</h1>
+
+            <p class="subtitle">
+                Explore how temperature settings influence AI-generated responses.
+                Compare the global default with a request-level override.
+            </p>
+
+            <div class="global-temperature">
+                ⚙ Global Default Temperature: 0.9
+            </div>
+        </div>
+
+        <form action="/generated" method="post">
+
+            <div class="form-group">
+                <label class="form-label" for="prompt">
+                    Enter Your Prompt
+                </label>
+
+                <textarea
+                        name="prompt"
+                        id="prompt"
+                        placeholder="Ask anything... e.g. Explain Spring AI in simple words."
+                        th:text="${prompt}"
+                        required></textarea>
+            </div>
+
+            <div class="form-group">
+
+                <p class="mode-heading">
+                    Select Temperature Configuration
+                </p>
+
+                <div class="mode-options">
+
+                    <label class="mode-card">
+                        <input
+                                type="radio"
+                                name="mode"
+                                value="default"
+                                th:checked="${mode == null or mode == 'default'}">
+
+                        <span>
+                            <span class="mode-title">🎯 Global Default</span>
+                            <span class="mode-description">
+                                Uses the temperature configured globally
+                                for the AI model.
+                            </span>
+                            <span class="temperature">Temperature: 0.9</span>
+                        </span>
+                    </label>
+
+                    <label class="mode-card">
+                        <input
+                                type="radio"
+                                name="mode"
+                                value="override"
+                                th:checked="${mode == 'override'}">
+
+                        <span>
+                            <span class="mode-title">🔬 Low Temperature</span>
+                            <span class="mode-description">
+                                Overrides the temperature for this request
+                                to produce more predictable responses.
+                            </span>
+                            <span class="temperature">Temperature: 0.1</span>
+                        </span>
+                    </label>
+
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                ✨ Generate AI Response
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- ============ RIGHT: OUTPUT ============ -->
+    <section class="panel">
+
+        <h2 class="response-heading">AI Response</h2>
+
+        <!-- Shown after a response is generated -->
+        <th:block th:if="${response != null}">
+            <p class="response-meta">
+                <strong>Temperature Used:</strong>
+                <span class="temperature-badge" th:text="${temperature}"></span>
+            </p>
+
+            <div class="response-content" th:text="${response}"></div>
+        </th:block>
+
+        <!-- Shown before the first request -->
+        <div class="empty-state" th:if="${response == null and error == null}">
+            <div class="empty-icon">💬</div>
+            <p>Your AI response will appear here. Enter a prompt on the left and pick a temperature mode.</p>
+        </div>
+
+        <div class="error-message"
+             th:if="${error != null}"
+             th:text="${error}">
+        </div>
+
+        <div class="footer">
+            Powered by Spring Boot + Spring AI
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

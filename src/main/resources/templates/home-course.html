@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiple Course Generator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f4f4f4;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .btn {
+            display: block;
+            width: fit-content;
+            margin: 20px auto;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 80%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background-color: white;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Multiple Course Generator</h2>
+
+<a th:href="@{/generate-course}">
+    Generate Courses
+</a>
+
+<table th:if="${courseEntity != null and !courseEntity.isEmpty()}">
+
+    <thead>
+    <tr>
+        <th>Course Name</th>
+        <th>Duration (Hours)</th>
+        <th>Level</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="course :${courseEntity}">
+        <td th:text="${course.coursename}"></td>
+        <td th:text="${course.durationHourse}"></td>
+        <td th:text="${course. levle}"></td>
+    </tr>
+    </tbody>
+
+</table>
+
+<p th:if="${courseEntity != null and courseEntity.isEmpty()}"
+   style="text-align:center;">
+    No courses generated yet!
+</p>
+
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Singer Search AI</title>
+</head>
+
+<body>
+
+<h1>Singer Search AI</h1>
+
+<form action="/singer-details" method="post">
+
+    <label>Enter Country Name:</label>
+    <input type="text"
+           name="country"
+           placeholder="Example: India"
+           required>
+
+    <br><br>
+
+    <label>Singer Name (Optional):</label>
+    <input type="text"
+           name="singer"
+           placeholder="Example: Arijit Singh">
+
+    <br><br>
+
+    <button type="submit">Generate Singer List</button>
+
+</form>
+
+<hr>
+
+<h2>AI Generated Singer List</h2>
+
+<div th:if="${result != null}">
+
+    <div th:each="s : ${result}">
+
+        <h3 th:text="${s.singername}">Singer Name</h3>
+
+        <p>
+            <b>Country:</b>
+            <span th:text="${s.country}"></span>
+        </p>
+
+        <p>
+            <b>Date of Birth:</b>
+            <span th:text="${s.dateofbirth}"></span>
+        </p>
+
+        <p>
+            <b>Music Genre:</b>
+            <span th:text="${s.musicgenre}"></span>
+        </p>
+
+        <p>
+            <b>Famous Song:</b>
+            <span th:text="${s.fomussong}"></span>
+        </p>
+
+        <p>
+            <b>Language:</b>
+            <span th:text="${s.language}"></span>
+        </p>
+
+        <p>
+            <b>Awards:</b>
+            <span th:text="${s.award}"></span>
+        </p>
+
+        <p>
+            <b>Biography:</b>
+            <span th:text="${s.biography}"></span>
+        </p>
+
+        <hr>
+
+    </div>
+
+</div>
+
+</body>
+</html>

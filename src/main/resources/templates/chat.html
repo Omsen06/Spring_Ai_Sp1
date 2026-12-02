@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>AI Chat Application</title>
+</head>
+
+<body>
+
+<h1>My AI Chat Application</h1>
+
+<hr>
+
+<h2>Ask Your Question</h2>
+
+<form th:action="@{/ask}" method="post">
+
+    <textarea
+            name="question"
+            rows="4"
+            cols="50"
+            placeholder="Ask anything..."
+            required></textarea>
+
+    <br><br>
+
+    <button type="submit">Ask AI</button>
+
+</form>
+
+<hr>
+
+<div th:if="${question != null}">
+
+    <h2>Your Question</h2>
+
+    <p th:text="${question}"></p>
+
+    <h2>AI Response</h2>
+
+    <p th:text="${response}"></p>
+
+</div>
+
+<p th:if="${error != null}" th:text="${error}"></p>
+
+<hr>
+
+<h2>Saved Chat History</h2>
+
+<table border="1" cellpadding="10">
+
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>User Question</th>
+        <th>AI Response</th>
+    </tr>
+    </thead>
+
+    <tbody>
+
+    <tr th:each="chat : ${chats}">
+
+        <td th:text="${chat.id}"></td>
+
+        <td th:text="${chat.user_chat}"></td>
+
+        <td th:text="${chat.system_res}"></td>
+
+    </tr>
+
+    </tbody>
+
+</table>
+
+</body>
+</html>
